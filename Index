@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartBite POS — Propuesta para tu restaurante</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fff7ed; --cream2:#ffedd5; --paper:#faf6f0; --ink:#1c1917; --ink2:#2b2522;
+    --muted:#8a7f76; --primary:#ea580c; --primary-dark:#c2410c; --primary-soft:#ffedd5;
+    --accent:#e11d48; --ok:#16a34a; --ok-soft:#e7f6ec; --warn:#d97706; --danger:#dc2626;
+    --card:#ffffff; --line:#e8ddd2; --line2:#f3e9df;
+    --shadow:0 14px 40px rgba(28,25,23,.09); --shadow-sm:0 4px 14px rgba(28,25,23,.07);
+    --radius:20px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--ink); background:var(--cream); line-height:1.55; -webkit-font-smoothing:antialiased;}
+  h1,h2,h3,h4{font-family:'Poppins',system-ui,sans-serif; line-height:1.12; letter-spacing:-.01em;}
+  img{max-width:100%;}
+  a{color:inherit; text-decoration:none;}
+
+  .wrap{width:min(1140px,92%); margin:0 auto;}
+
+  /* ---------- Nav ---------- */
+  .nav{position:sticky; top:0; z-index:50; background:rgba(255,247,237,.86); backdrop-filter:blur(12px); border-bottom:1px solid var(--line);}
+  .nav-in{display:flex; align-items:center; justify-content:space-between; height:66px;}
+  .brand{display:flex; align-items:center; gap:10px; font-family:'Poppins',sans-serif; font-weight:700; font-size:1.12rem;}
+  .brand .dot{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--primary),var(--accent));display:grid;place-items:center;color:#fff;}
+  .brand .dot svg{width:17px;height:17px;}
+  .nav-links{display:flex; gap:4px;}
+  .nav-links a{padding:8px 13px; border-radius:10px; font-size:.9rem; font-weight:600; color:var(--ink2); transition:.18s;}
+  .nav-links a:hover{background:var(--cream2); color:var(--primary-dark);}
+  .nav-links a.active{background:var(--ink); color:#fff;}
+  .nav-cta{background:var(--primary); color:#fff; padding:10px 18px; border-radius:12px; font-weight:600; font-size:.9rem; box-shadow:0 6px 16px rgba(234,88,12,.35); transition:.18s;}
+  .nav-cta:hover{background:var(--primary-dark); transform:translateY(-1px);}
+  .burger{display:none; background:none;border:none;cursor:pointer;}
+  .burger svg{width:26px;height:26px;stroke:var(--ink);}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative; overflow:hidden; padding:88px 0 96px;}
+  .hero::before{content:""; position:absolute; top:-160px; right:-140px; width:520px; height:520px; border-radius:50%; background:radial-gradient(closest-side, rgba(234,88,12,.16), transparent);}
+  .hero::after{content:""; position:absolute; bottom:-200px; left:-120px; width:460px; height:460px; border-radius:50%; background:radial-gradient(closest-side, rgba(225,29,72,.10), transparent);}
+  .hero-in{position:relative; display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center;}
+  .pill{display:inline-flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--line); padding:7px 14px; border-radius:999px; font-size:.8rem; font-weight:600; color:var(--primary-dark); box-shadow:var(--shadow-sm); margin-bottom:22px;}
+  .pill .pulse{width:8px;height:8px;border-radius:50%;background:var(--ok); box-shadow:0 0 0 4px rgba(22,163,74,.15);}
+  .hero h1{font-size:clamp(2.1rem,5vw,3.6rem); font-weight:800; color:var(--ink);}
+  .hero h1 em{font-style:normal; background:linear-gradient(120deg,var(--primary),var(--accent)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .hero p.lead{margin:20px 0 30px; font-size:1.13rem; color:var(--muted); max-width:54ch;}
+  .hero-actions{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{display:inline-flex; align-items:center; gap:9px; padding:14px 26px; border-radius:14px; font-weight:600; font-size:.98rem; transition:.18s; cursor:pointer;}
+  .btn svg{width:18px;height:18px;}
+  .btn-primary{background:var(--primary); color:#fff; box-shadow:0 10px 24px rgba(234,88,12,.35);}
+  .btn-primary:hover{background:var(--primary-dark); transform:translateY(-2px);}
+  .btn-ghost{background:var(--card); color:var(--ink2); border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--primary); color:var(--primary-dark);}
+  .hero-mini{display:flex; gap:22px; margin-top:34px; color:var(--muted); font-size:.85rem; font-weight:500;}
+  .hero-mini span{display:inline-flex; align-items:center; gap:7px;}
+  .hero-mini svg{width:16px;height:16px;stroke:var(--primary);}
+
+  /* Hero graphic */
+  .hero-art{position:relative; height:460px;}
+  .receipt{position:absolute; inset:22px 0 auto 0; margin:auto; width:min(340px,84%); background:var(--card); border-radius:18px; box-shadow:var(--shadow); padding:20px 22px; transform:rotate(-2deg); z-index:2;}
+  .receipt .r-top{display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:2px dashed var(--line);}
+  .receipt .r-top b{font-family:'Poppins',sans-serif;}
+  .receipt .r-top small{color:var(--muted); font-size:.72rem;}
+  .receipt ul{list-style:none; padding:14px 0;}
+  .receipt li{display:flex; justify-content:space-between; font-size:.9rem; padding:7px 0; color:var(--ink2);}
+  .receipt li .q{color:var(--primary); font-weight:700;}
+  .receipt .r-total{display:flex; justify-content:space-between; align-items:center; border-top:2px dashed var(--line); padding-top:14px; font-family:'Poppins',sans-serif; font-weight:700;}
+  .receipt .r-total .amt{color:var(--primary); font-size:1.3rem;}
+  .receipt .r-pay{display:flex; gap:8px; margin-top:14px;}
+  .receipt .r-pay span{flex:1; text-align:center; padding:9px 4px; border-radius:10px; font-size:.72rem; font-weight:600;}
+  .pay-ok{background:var(--ok-soft); color:var(--ok);}
+  .pay-card{background:var(--primary-soft); color:var(--primary-dark);}
+  .chart-mini{position:absolute; right:0; bottom:14px; width:min(240px,70%); background:var(--ink); border-radius:16px; padding:16px 18px; box-shadow:var(--shadow); transform:rotate(3deg); z-index:3;}
+  .chart-mini b{color:#fff; font-family:'Poppins',sans-serif; font-size:.82rem;}
+  .chart-mini .bars{display:flex; align-items:flex-end; gap:8px; height:74px; margin-top:12px;}
+  .chart-mini .bars i{flex:1; border-radius:5px 5px 0 0; background:linear-gradient(180deg,var(--primary),var(--accent)); opacity:.85;}
+  .chip-float{position:absolute; display:flex; align-items:center; gap:8px; background:var(--card); border-radius:12px; padding:10px 14px; box-shadow:var(--shadow-sm); font-size:.78rem; font-weight:600; z-index:4;}
+  .chip-float svg{width:16px;height:16px;stroke:var(--ok);}
+  .cf-1{top:4px; left:4px; animation:float 5s ease-in-out infinite;}
+  .cf-2{bottom:170px; left:-6px; animation:float 6s ease-in-out .8s infinite; color:var(--primary-dark);}
+  .cf-3{bottom:10px; left:44%; animation:float 7s ease-in-out .3s infinite;}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+  /* ---------- Section base ---------- */
+  section{padding:76px 0;}
+  .kicker{display:inline-flex; align-items:center; gap:8px; font-family:'Poppins',sans-serif; font-weight:700; font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--primary); margin-bottom:14px;}
+  .kicker::before{content:""; width:26px; height:3px; border-radius:2px; background:var(--primary);}
+  h2.sec{font-size:clamp(1.7rem,3.6vw,2.6rem); font-weight:800; max-width:22ch;}
+  .sub{color:var(--muted); margin-top:12px; font-size:1.05rem; max-width:60ch;}
+  .reveal{opacity:0; transform:translateY(26px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.on{opacity:1; transform:none;}
+
+  /* ---------- Intro (antes/después) ---------- */
+  .intro{background:var(--card); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .intro-grid{display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:40px;}
+  .comp{background:var(--paper); border:1px solid var(--line2); border-radius:var(--radius); padding:26px;}
+  .comp h3{font-size:1.05rem; display:flex; align-items:center; gap:10px; margin-bottom:18px;}
+  .comp.hoy h3{color:var(--muted);}
+  .comp.ahora h3{color:var(--ok);}
+  .comp ul{list-style:none; display:grid; gap:14px;}
+  .comp li{display:flex; gap:12px; font-size:.95rem; color:var(--ink2); align-items:flex-start;}
+  .comp li svg{width:19px;height:19px; flex:none; margin-top:2px;}
+  .comp.hoy li svg{stroke:var(--danger);}
+  .comp.ahora li svg{stroke:var(--ok);}
+  .vs{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);}
+  .intro-grid{position:relative;}
+  .vs-badge{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--ink); color:#fff; width:52px;height:52px;border-radius:50%; display:grid;place-items:center; font-family:'Poppins',sans-serif; font-weight:700; font-size:.8rem; box-shadow:var(--shadow); z-index:2;}
+
+  /* ---------- Demo ---------- */
+  .demo{background:linear-gradient(180deg,var(--cream),var(--cream2));}
+  .demo-tabs{display:flex; gap:10px; flex-wrap:wrap; margin:38px 0 24px;}
+  .demo-tabs button{display:inline-flex; align-items:center; gap:9px; padding:12px 20px; border-radius:13px; border:1px solid var(--line); background:var(--card); color:var(--ink2); font-family:'Poppins',sans-serif; font-weight:600; font-size:.9rem; cursor:pointer; transition:.18s;}
+  .demo-tabs button svg{width:18px;height:18px;stroke:currentColor;}
+  .demo-tabs button:hover{border-color:var(--primary); color:var(--primary-dark);}
+  .demo-tabs button.active{background:var(--ink); border-color:var(--ink); color:#fff; box-shadow:var(--shadow-sm);}
+  .device{width:min(940px,100%); margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:30px; padding:14px; box-shadow:var(--shadow);}
+  .device-top{display:flex; align-items:center; gap:8px; padding:4px 6px 12px;}
+  .device-top i{width:10px;height:10px;border-radius:50%; display:block;}
+  .device-top i:nth-child(1){background:#f87171;} .device-top i:nth-child(2){background:#fbbf24;} .device-top i:nth-child(3){background:#34d399;}
+  .screen{background:var(--paper); border-radius:18px; overflow:hidden; border:1px solid var(--line2);}
+  .screen-pane{display:none;}
+  .screen-pane.active{display:block; animation:fadein .35s ease;}
+  @keyframes fadein{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+
+  .appbar{display:flex; align-items:center; justify-content:space-between; padding:13px 18px; background:var(--ink); color:#fff;}
+  .appbar .l{display:flex; align-items:center; gap:11px; font-family:'Poppins',sans-serif; font-weight:600; font-size:.95rem;}
+  .appbar .l .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--accent));display:grid;place-items:center;}
+  .appbar .l .logo svg{width:15px;height:15px;stroke:#fff;}
+  .appbar .r{display:flex; align-items:center; gap:12px; font-size:.8rem; color:#d6d0ca;}
+  .appbar .r .usr{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);padding:5px 11px;border-radius:999px;}
+  .appbar .r .usr i{width:22px;height:22px;border-radius:50%;background:var(--primary);display:grid;place-items:center;font-style:normal;font-size:.68rem;font-weight:700;color:#fff;}
+  .appbar .badge{background:var(--primary); color:#fff; border-radius:999px; padding:3px 10px; font-size:.7rem; font-weight:700;}
+
+  /* Pedido screen */
+  .pos-body{display:grid; grid-template-columns:1.6fr 1fr; min-height:470px;}
+  .menu-col{padding:16px; border-right:1px solid var(--line2);}
+  .cats{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
+  .cats button{padding:8px 15px; border-radius:999px; border:1px solid var(--line); background:var(--card); font-size:.8rem; font-weight:600; color:var(--ink2); cursor:pointer; transition:.15s;}
+  .cats button.active{background:var(--primary); border-color:var(--primary); color:#fff;}
+  .menu-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(138px,1fr)); gap:10px; max-height:400px; overflow:auto; padding-right:4px;}
+  .mcard{background:var(--card); border:1px solid var(--line2); border-radius:14px; padding:12px; cursor:pointer; transition:.15s; position:relative;}
+  .mcard:hover{border-color:var(--primary); transform:translateY(-2px); box-shadow:var(--shadow-sm);}
+  .mcard .ic{height:52px; border-radius:10px; background:linear-gradient(135deg,var(--cream2),var(--cream)); display:grid; place-items:center; margin-bottom:9px;}
+  .mcard .ic svg{width:26px;height:26px;stroke:var(--primary);}
+  .mcard b{font-size:.86rem; display:block; font-family:'Poppins',sans-serif;}
+  .mcard .pr{font-size:.82rem; font-weight:700; color:var(--primary); margin-top:3px;}
+  .mcard .plus{position:absolute; top:10px; right:10px; width:22px;height:22px;border-radius:7px; background:var(--ink); color:#fff; display:grid;place-items:center; font-size:.95rem; font-weight:700; opacity:0; transition:.15s;}
+  .mcard:hover .plus{opacity:1;}
+  .mcard .ct{position:absolute; top:10px; right:10px; background:var(--primary); color:#fff; font-size:.7rem; font-weight:700; border-radius:999px; padding:2px 8px;}
+
+  .cart-col{display:flex; flex-direction:column; padding:16px;}
+  .cliente-field{display:flex; align-items:center; gap:9px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:9px 12px; margin-bottom:12px;}
+  .cliente-field svg{width:18px;height:18px;stroke:var(--primary); flex:none;}
+  .cliente-field input{border:none; outline:none; flex:1; font-size:.9rem; font-weight:600; font-family:'Inter',sans-serif; background:transparent; color:var(--ink); min-width:0;}
+  .cliente-field input::placeholder{color:var(--muted); font-weight:500;}
+  .cart-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;}
+  .cart-head b{font-family:'Poppins',sans-serif; font-size:.95rem;}
+  .cart-head small{color:var(--muted); font-size:.78rem;}
+  .cart-list{flex:1; overflow:auto; max-height:330px;}
+  .c-empty{text-align:center; color:var(--muted); font-size:.85rem; padding:44px 10px;}
+  .c-item{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px dashed var(--line2);}
+  .c-item .nm{flex:1; font-size:.84rem; font-weight:600;}
+  .c-item .amt{font-size:.82rem; font-weight:700; min-width:58px; text-align:right;}
+  .c-ctl{display:flex; align-items:center; gap:6px;}
+  .c-ctl button{width:22px;height:22px;border-radius:7px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;line-height:1;}
+  .c-ctl button:hover{border-color:var(--primary); color:var(--primary);}
+  .c-ctl span{font-size:.8rem; font-weight:700; min-width:16px; text-align:center;}
+  .cart-foot{border-top:2px solid var(--ink); padding-top:12px; margin-top:10px;}
+  .c-row{display:flex; justify-content:space-between; font-size:.85rem; color:var(--muted); padding:2px 0;}
+  .c-row.total{font-family:'Poppins',sans-serif; font-size:1.15rem; font-weight:700; color:var(--ink);}
+  .c-row.total .amt{color:var(--primary);}
+  .btn-chk{width:100%; margin-top:12px; background:var(--primary); color:#fff; border:none; padding:13px; border-radius:12px; font-family:'Poppins',sans-serif; font-weight:700; font-size:.95rem; cursor:pointer; box-shadow:0 8px 18px rgba(234,88,12,.3); transition:.18s;}
+  .btn-chk:hover{background:var(--primary-dark);}
+  .btn-chk:disabled{opacity:.45; cursor:not-allowed; box-shadow:none;}
+
+  /* Cobrar screen */
+  .pay-body{display:grid; grid-template-columns:1fr 1.25fr; gap:0; min-height:470px;}
+  .pay-summary{padding:18px; border-right:1px solid var(--line2); background:var(--card);}
+  .pay-summary h4{font-size:.9rem; color:var(--muted); margin-bottom:12px; font-family:'Poppins',sans-serif;}
+  .pay-items{max-height:220px; overflow:auto;}
+  .pay-item{display:flex; justify-content:space-between; font-size:.85rem; padding:6px 0; color:var(--ink2);}
+  .pay-item .q{color:var(--muted);}
+  .pay-total{margin-top:14px; border-top:1px solid var(--line); padding-top:12px;}
+  .pay-total .row{display:flex; justify-content:space-between; font-size:.88rem; color:var(--muted); padding:3px 0;}
+  .pay-total .big{font-family:'Poppins',sans-serif; font-weight:700; font-size:1.5rem; color:var(--primary); display:flex; justify-content:space-between; align-items:baseline; margin-top:6px;}
+  .pay-methods{padding:18px;}
+  .pay-methods h4{font-size:.9rem; color:var(--muted); margin-bottom:12px; font-family:'Poppins',sans-serif;}
+  .pay-opts{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px;}
+  .popt{border:2px solid var(--line); background:var(--card); border-radius:14px; padding:14px 8px; text-align:center; cursor:pointer; transition:.15s;}
+  .popt svg{width:22px;height:22px;stroke:var(--ink2); margin-bottom:7px;}
+  .popt b{display:block; font-size:.78rem; font-family:'Poppins',sans-serif;}
+  .popt:hover{border-color:var(--primary);}
+  .popt.active{border-color:var(--primary); background:var(--primary-soft);}
+  .popt.active svg{stroke:var(--primary);}
+  .popt.active b{color:var(--primary-dark);}
+  .pay-detail{background:var(--card); border:1px solid var(--line2); border-radius:14px; padding:16px; min-height:150px;}
+  .pay-hint{display:flex; align-items:center; gap:10px; justify-content:center; color:var(--muted); font-size:.85rem; background:var(--paper); border:1.5px dashed var(--line); border-radius:14px; padding:18px 14px; text-align:center;}
+  .pay-hint svg{flex:none;}
+  .pay-confirm{display:none;}
+  .pay-confirm.show{display:block; animation:fadein .35s ease;}
+  .pay-confirm .pc-top{display:flex; align-items:center; gap:11px; margin-bottom:14px;}
+  .pay-confirm .pc-ic{width:38px;height:38px;border-radius:11px;background:var(--ok-soft);display:grid;place-items:center;flex:none;}
+  .pay-confirm .pc-ic svg{width:18px;height:18px;stroke:var(--ok);}
+  .pay-confirm b{font-family:'Poppins',sans-serif; font-size:.92rem;}
+  .pay-confirm p{font-size:.8rem; color:var(--muted); margin-top:3px; line-height:1.5;}
+  .btn-bank{width:100%; padding:13px; border:none; border-radius:12px; background:var(--ink); color:#fff; font-family:'Poppins',sans-serif; font-weight:700; font-size:.9rem; cursor:pointer; transition:.18s;}
+  .btn-bank:hover:not(:disabled){background:#000;}
+  .btn-bank:disabled{opacity:.45; cursor:not-allowed;}
+  .spinner{display:inline-block; width:16px;height:16px;border:3px solid rgba(217,119,6,.25); border-top-color:var(--warn); border-radius:50%; animation:spin .8s linear infinite; vertical-align:-3px; margin-right:8px;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .btn-final{width:100%; margin-top:14px; padding:13px; border:none; border-radius:12px; background:var(--ok); color:#fff; font-family:'Poppins',sans-serif; font-weight:700; font-size:.95rem; cursor:pointer; transition:.18s; box-shadow:0 8px 18px rgba(22,163,74,.3);}
+  .btn-final:hover{background:#15803d;}
+  .btn-final:disabled{opacity:.45; cursor:not-allowed; box-shadow:none;}
+
+  /* Reportes screen */
+  .rep-body{padding:18px; min-height:470px;}
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:12px;}
+  .kpi{background:var(--card); border:1px solid var(--line2); border-radius:14px; padding:14px;}
+  .kpi .lab{font-size:.72rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.06em;}
+  .kpi .val{font-family:'Poppins',sans-serif; font-weight:700; font-size:1.35rem; margin-top:4px;}
+  .kpi .val small{font-size:.75rem; color:var(--muted); font-weight:500;}
+  .kpi .trend{font-size:.72rem; font-weight:600; margin-top:3px;}
+  .kpi .trend.up{color:var(--ok);} .kpi .trend.down{color:var(--danger);}
+  .rep-grid{display:grid; grid-template-columns:1.4fr 1fr; gap:14px; margin-top:14px;}
+  .panel{background:var(--card); border:1px solid var(--line2); border-radius:14px; padding:16px;}
+  .panel h4{font-size:.82rem; font-family:'Poppins',sans-serif; color:var(--ink2); margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;}
+  .panel h4 small{color:var(--muted); font-weight:500; font-size:.72rem;}
+  .chart-bars{display:flex; align-items:flex-end; gap:12px; height:150px; padding-top:10px;}
+  .chart-bars .b{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end;}
+  .chart-bars .b i{width:100%; max-width:34px; border-radius:6px 6px 0 0; background:linear-gradient(180deg,var(--primary),var(--accent)); transition:height .9s cubic-bezier(.2,.8,.2,1);}
+  .chart-bars .b.hot i{background:var(--ink);}
+  .chart-bars .b span{font-size:.66rem; color:var(--muted); font-weight:600;}
+  .toplist{display:grid; gap:10px;}
+  .tprod .nm{display:flex; justify-content:space-between; font-size:.8rem; font-weight:600; margin-bottom:5px;}
+  .tprod .bar{height:8px; border-radius:99px; background:var(--line2); overflow:hidden;}
+  .tprod .bar i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--primary),var(--accent));}
+  .feed{display:grid; gap:8px; margin-top:14px;}
+  .feed .fitem{display:flex; gap:10px; align-items:center; background:var(--paper); border:1px solid var(--line2); border-radius:11px; padding:9px 12px; font-size:.78rem;}
+  .feed .fitem .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;}
+  .feed .fitem b{font-weight:600;}
+  .feed .fitem .tm{margin-left:auto; color:var(--muted); font-size:.7rem;}
+
+  /* Inventario screen */
+  .inv-body{padding:18px; min-height:470px;}
+  .inv-kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:14px;}
+  .inv-table{background:var(--card); border:1px solid var(--line2); border-radius:14px; overflow:hidden;}
+  .inv-table table{width:100%; border-collapse:collapse; font-size:.82rem;}
+  .inv-table th{text-align:left; padding:12px 14px; background:var(--ink); color:#fff; font-family:'Poppins',sans-serif; font-weight:600; font-size:.72rem; text-transform:uppercase; letter-spacing:.06em;}
+  .inv-table td{padding:11px 14px; border-bottom:1px solid var(--line2);}
+  .inv-table tr:last-child td{border-bottom:none;}
+  .inv-table .prod{display:flex; align-items:center; gap:10px; font-weight:600;}
+  .inv-table .prod .p-ic{width:30px;height:30px;border-radius:9px;background:var(--cream2);display:grid;place-items:center;flex:none;}
+  .inv-table .prod .p-ic svg{width:15px;height:15px;stroke:var(--primary);}
+  .stock{display:inline-flex; align-items:center; gap:6px; font-weight:700;}
+  .st-ok{color:var(--ok);} .st-low{color:var(--warn);} .st-none{color:var(--danger);}
+  .badge{font-size:.68rem; font-weight:700; padding:4px 10px; border-radius:999px;}
+  .b-ok{background:var(--ok-soft); color:var(--ok);} .b-warn{background:#fef3c7; color:var(--warn);} .b-danger{background:#fee2e2; color:var(--danger);}
+  .row-actions{display:flex; gap:6px; justify-content:flex-end;}
+  .qbtn{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;}
+  .qbtn:hover{border-color:var(--primary); color:var(--primary);}
+
+  /* ---------- Beneficios ---------- */
+  .benefits{background:var(--ink); color:#fff; position:relative; overflow:hidden;}
+  .benefits::before{content:""; position:absolute; top:-140px; right:-100px; width:420px;height:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(234,88,12,.28),transparent);}
+  .benefits .kicker{color:#fb923c;}
+  .benefits .kicker::before{background:#fb923c;}
+  .benefits .sub{color:#c9c2bc;}
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:46px;}
+  .stat{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:var(--radius); padding:26px 20px; text-align:center;}
+  .stat .num{font-family:'Poppins',sans-serif; font-weight:800; font-size:2.6rem; line-height:1; color:#fb923c;}
+  .stat .num span{font-size:1.4rem;}
+  .stat .lbl{margin-top:10px; font-size:.85rem; color:#d6d0ca; font-weight:500;}
+  .bgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; margin-top:40px;}
+  .bcard{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:var(--radius); padding:24px; transition:.2s;}
+  .bcard:hover{transform:translateY(-4px); background:rgba(255,255,255,.08);}
+  .bcard .ic{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--accent));display:grid;place-items:center;margin-bottom:16px;}
+  .bcard .ic svg{width:21px;height:21px;stroke:#fff;}
+  .bcard b{font-family:'Poppins',sans-serif; font-size:1rem;}
+  .bcard p{margin-top:7px; font-size:.85rem; color:#c9c2bc;}
+
+  /* ---------- Módulos ---------- */
+  .modules{background:var(--card);}
+  .m-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:44px;}
+  .m-card{position:relative; background:var(--paper); border:1px solid var(--line2); border-radius:var(--radius); padding:26px; overflow:hidden; transition:.2s;}
+  .m-card:hover{transform:translateY(-4px); box-shadow:var(--shadow-sm);}
+  .m-num{position:absolute; top:14px; right:20px; font-family:'Poppins',sans-serif; font-weight:800; font-size:2.4rem; color:var(--line); line-height:1;}
+  .m-ic{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,var(--primary),var(--accent));display:grid;place-items:center;margin-bottom:16px;}
+  .m-ic svg{width:22px;height:22px;stroke:#fff;}
+  .m-card h3{font-size:1.05rem; margin-bottom:8px;}
+  .m-card p{font-size:.88rem; color:var(--muted);}
+  .m-tags{display:flex; flex-wrap:wrap; gap:7px; margin-top:16px;}
+  .m-tags span{font-size:.72rem; font-weight:700; color:var(--primary-dark); background:var(--primary-soft); padding:4px 11px; border-radius:999px;}
+
+  /* ---------- POS: tipo de pedido y cancelar ---------- */
+  .seg{display:flex; gap:6px; margin-bottom:10px;}
+  .seg button{flex:1; padding:8px 6px; border-radius:10px; border:1px solid var(--line); background:var(--card); font-size:.76rem; font-weight:700; color:var(--muted); cursor:pointer; transition:.15s;}
+  .seg button.active{background:var(--ink); border-color:var(--ink); color:#fff;}
+  .cart-actions{display:grid; grid-template-columns:1fr 1.6fr; gap:8px; margin-top:12px;}
+  .btn-cancel{background:var(--card); color:var(--danger); border:1px solid var(--line); border-radius:12px; font-family:'Poppins',sans-serif; font-weight:700; font-size:.86rem; cursor:pointer; transition:.15s;}
+  .btn-cancel:hover{background:#fee2e2; border-color:var(--danger);}
+  .btn-chk{margin-top:0;}
+
+  /* ---------- Pago: modales profesionales ---------- */
+  .pmodal-backdrop{position:fixed; inset:0; background:rgba(15,12,10,.72); backdrop-filter:blur(6px); display:none; place-items:center; z-index:300; padding:20px;}
+  .pmodal-backdrop.show{display:grid; animation:fadein .25s ease;}
+  .pmodal{position:relative; background:#fff; border-radius:24px; width:min(430px,100%); max-height:92vh; overflow:auto; padding:26px 24px 20px; box-shadow:0 40px 100px rgba(0,0,0,.55); animation:pop .38s cubic-bezier(.34,1.56,.64,1);}
+  .pmodal-close{position:absolute; top:14px; right:14px; width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:1rem;line-height:1;color:var(--muted);display:grid;place-items:center;transition:.15s;z-index:2;}
+  .pmodal-close:hover{color:var(--danger);border-color:var(--danger);transform:rotate(90deg);}
+  @keyframes pop{from{opacity:0; transform:translateY(20px) scale(.94)}to{opacity:1; transform:none}}
+  .pmodal-body > *{opacity:0; animation:fadeup .5s ease forwards;}
+  .pmodal-body > *:nth-child(1){animation-delay:.06s}
+  .pmodal-body > *:nth-child(2){animation-delay:.12s}
+  .pmodal-body > *:nth-child(3){animation-delay:.18s}
+  .pmodal-body > *:nth-child(4){animation-delay:.24s}
+  .pmodal-body > *:nth-child(5){animation-delay:.3s}
+  .pmodal-body > *:nth-child(6){animation-delay:.36s}
+  .pmodal-body > *:nth-child(7){animation-delay:.42s}
+  .pmodal-body > *:nth-child(8){animation-delay:.48s}
+  @keyframes fadeup{from{opacity:0; transform:translateY(12px)}to{opacity:1; transform:none}}
+  .pm-head{display:flex; gap:13px; align-items:center; margin-bottom:16px;}
+  .pm-ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;flex:none; box-shadow:var(--shadow-sm);}
+  .pm-ic svg{width:22px;height:22px;stroke:#fff;}
+  .pm-ic.cash{background:linear-gradient(135deg,var(--ok),#4ade80);}
+  .pm-ic.card{background:linear-gradient(135deg,#db2777,#f472b6);}
+  .pm-ic.tf{background:linear-gradient(135deg,#6366f1,#a5b4fc);}
+  .pm-ic.mix{background:linear-gradient(135deg,var(--primary),var(--accent));}
+  .pm-head h3{font-size:1.08rem;}
+  .pm-head .pm-sub{font-size:.78rem; color:var(--muted); margin-top:2px;}
+  .pm-total{display:flex; justify-content:space-between; align-items:center; background:var(--paper); border:1px solid var(--line2); border-radius:14px; padding:14px 16px; margin-bottom:16px;}
+  .pm-total span{font-size:.85rem; color:var(--muted); font-weight:600;}
+  .pm-total b{font-family:'Poppins',sans-serif; font-size:1.35rem; color:var(--primary);}
+  .pm-label{display:block; font-size:.78rem; color:var(--muted); font-weight:600; margin-bottom:6px;}
+  .pm-input{width:100%; padding:13px 15px; border:1.5px solid var(--line); border-radius:12px; font-size:1.05rem; font-weight:600; font-family:'Inter',sans-serif; color:var(--ink); transition:.15s; background:var(--card);}
+  .pm-input:focus{outline:none; border-color:var(--primary); box-shadow:0 0 0 4px rgba(234,88,12,.12);}
+  .pm-cambio{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding:12px 15px; border-radius:12px; background:var(--ok-soft); color:var(--ok); font-weight:700; font-size:.88rem;}
+  .pm-cambio.hidden{display:none;}
+  .pm-cambio b{font-family:'Poppins',sans-serif; font-size:1.1rem;}
+  .pm-cancel{background:none; border:none; color:var(--muted); font-size:.82rem; font-weight:600; cursor:pointer; display:block; width:100%; text-align:center; padding:8px; margin-top:10px; transition:.15s;}
+  .pm-cancel:hover{color:var(--danger);}
+  .pmodal .btn-bank{margin-top:16px; padding:14px; font-size:.95rem;}
+  .pmodal .btn-bank.primary{background:var(--primary); box-shadow:0 8px 18px rgba(234,88,12,.3);}
+  .pmodal .btn-bank.primary:hover:not(:disabled){background:var(--primary-dark);}
+  .pmodal .btn-bank.success{background:var(--ok);}
+  .pmodal .btn-bank.success:hover:not(:disabled){background:#15803d;}
+  .pos-card{background:linear-gradient(135deg,var(--ink),#3b322d); color:#fff; border-radius:16px; padding:18px; position:relative; overflow:hidden; margin-bottom:6px;}
+  .pos-card::after{content:""; position:absolute; top:-46px; right:-34px; width:150px; height:150px; border-radius:50%; background:radial-gradient(closest-side,rgba(234,88,12,.35),transparent);}
+  .pos-card .chip{width:38px;height:28px;border-radius:6px;background:linear-gradient(135deg,#fbbf24,#f59e0b); margin-bottom:16px;}
+  .pos-card .num{font-family:'Poppins',sans-serif; letter-spacing:.14em; font-size:1.05rem; position:relative;}
+  .pos-card .meta{display:flex; justify-content:space-between; margin-top:14px; font-size:.66rem; color:#d6d0ca; text-transform:uppercase; letter-spacing:.08em; position:relative;}
+  .pos-state{display:flex; align-items:center; gap:10px; padding:13px 15px; border-radius:12px; font-weight:600; font-size:.88rem; margin-top:14px;}
+  .pos-state.pending{background:#fef3c7; color:var(--warn);}
+  .pos-state.ok{background:var(--ok-soft); color:var(--ok);}
+  .pos-state svg{width:18px;height:18px;flex:none;}
+  .pm-bank{background:var(--paper); border:1.5px dashed var(--line); border-radius:14px; padding:16px; display:grid; gap:8px; font-size:.85rem; margin-bottom:14px;}
+  .pm-bank span{color:var(--ink2);}
+  .pm-bank b{font-family:'Poppins',sans-serif;}
+  .pm-proof{border:1.5px dashed var(--line); border-radius:14px; padding:20px 14px; text-align:center; color:var(--muted); font-size:.8rem; cursor:pointer; transition:.15s; background:var(--card); line-height:1.7;}
+  .pm-proof svg{width:30px;height:30px;stroke:var(--muted); margin-bottom:6px; transition:.15s;}
+  .pm-proof:hover{border-color:var(--primary); color:var(--primary-dark);}
+  .pm-proof:hover svg{stroke:var(--primary);}
+  .pm-proof.has-file{border-color:var(--ok); background:var(--ok-soft); color:var(--ok);}
+  .pm-proof.has-file svg{stroke:var(--ok);}
+  .pm-mix-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+
+  /* ---------- Caja ---------- */
+  .caja-body{display:grid; grid-template-columns:1fr 1.4fr; gap:14px; padding:18px; min-height:470px;}
+  .caja-col{display:grid; gap:14px; align-content:start;}
+  .estado-ic{width:52px;height:52px;border-radius:15px;background:var(--ok-soft);display:grid;place-items:center;margin-bottom:12px;}
+  .estado-ic svg{width:25px;height:25px;stroke:var(--ok);}
+  .estado-card.closed .estado-ic{background:var(--paper);}
+  .estado-card.closed .estado-ic svg{stroke:var(--muted);}
+  .estado-card h4{font-size:1.05rem;}
+  .estado-card > p{font-size:.82rem; color:var(--muted); margin:4px 0 14px;}
+  .caja-fila{display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px dashed var(--line2); font-size:.86rem; color:var(--ink2);}
+  .caja-fila b{font-family:'Poppins',sans-serif;}
+  .caja-fila.ok-row b{color:var(--ok); font-size:1.05rem;}
+  .btn-bank.ghost{background:var(--card); color:var(--ink2); border:1px solid var(--line);}
+  .btn-bank.ghost:hover{background:var(--paper);}
+  .btn-bank.sm{width:auto; padding:10px 16px; font-size:.78rem;}
+  .caja-note{font-size:.78rem; color:var(--muted); margin-top:12px; line-height:1.5;}
+  .arqueo{background:var(--ok-soft); border-color:transparent;}
+  .arqueo h4{color:var(--ok);}
+  .caja-hist{display:grid; gap:2px;}
+  .hitem{display:flex; gap:11px; align-items:center; padding:9px 0; border-bottom:1px dashed var(--line2);}
+  .hitem:last-child{border-bottom:none;}
+  .h-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;}
+  .h-ic svg{width:16px;height:16px;}
+  .h-ic.open{background:var(--ok-soft);} .h-ic.open svg{stroke:var(--ok);}
+  .h-ic.cash{background:var(--primary-soft);} .h-ic.cash svg{stroke:var(--primary);}
+  .h-ic.tf{background:#eef2ff;} .h-ic.tf svg{stroke:#6366f1;}
+  .h-ic.card{background:#fce7f3;} .h-ic.card svg{stroke:#db2777;}
+  .hitem div{flex:1; min-width:0;}
+  .hitem b{font-size:.84rem; display:block;}
+  .hitem p{font-size:.76rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .hitem .tm{font-size:.72rem; color:var(--muted); font-weight:600; text-align:right;}
+
+  /* ---------- Dashboard: strip y extras ---------- */
+  .strip{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:14px 0 0;}
+  .strip-card{background:var(--ink); color:#fff; border-radius:14px; padding:13px 16px; display:flex; justify-content:space-between; align-items:center; gap:8px;}
+  .strip-card span{font-size:.72rem; color:#d6d0ca; font-weight:600;}
+  .strip-card b{font-family:'Poppins',sans-serif; font-size:.95rem;}
+  .chart-bars.hour{height:110px;}
+  .chart-bars.hour .b i{max-width:16px;}
+  .chart-bars.hour .b span{font-size:.58rem;}
+  .paymix{display:grid; gap:12px;}
+  .pm-row{display:flex; align-items:center; gap:10px;}
+  .pm-lbl{width:110px; display:flex; align-items:center; gap:7px; font-size:.78rem; font-weight:600;}
+  .pm-dot{width:9px;height:9px;border-radius:50%;flex:none;}
+  .dot-cash{background:var(--ok);} .dot-card{background:#db2777;} .dot-tf{background:#6366f1;}
+  .pm-bar{flex:1; height:9px; border-radius:99px; background:var(--line2); overflow:hidden;}
+  .pm-bar i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--ok),#4ade80);}
+  .pm-row:nth-child(2) .pm-bar i{background:linear-gradient(90deg,#db2777,#f472b6);}
+  .pm-row:nth-child(3) .pm-bar i{background:linear-gradient(90deg,#6366f1,#a5b4fc);}
+  .pm-val{font-size:.78rem; font-weight:700; width:38px; text-align:right;}
+
+  /* ---------- Inventario: receta ---------- */
+  .inv-banner{display:flex; gap:10px; align-items:center; background:var(--primary-soft); border:1px solid transparent; border-radius:12px; padding:11px 14px; font-size:.82rem; font-weight:600; color:var(--primary-dark); margin-bottom:12px;}
+  .receta{margin-top:12px;}
+  .receta h4 small{color:var(--muted); font-weight:500;}
+  .receta-chips{display:flex; flex-wrap:wrap; gap:9px; margin-top:4px;}
+  .rchip{background:var(--paper); border:1px solid var(--line2); border-radius:11px; padding:9px 13px; font-size:.8rem; color:var(--ink2); display:inline-flex; align-items:center; gap:8px;}
+  .rchip b{font-family:'Poppins',sans-serif; color:var(--primary);}
+
+  /* ---------- Usuarios ---------- */
+  .usr-body{padding:18px; min-height:470px; display:grid; gap:14px; align-content:start;}
+  .session-card{display:flex; align-items:center; gap:14px;}
+  .s-ic{width:44px;height:44px;border-radius:50%;background:var(--primary);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;flex:none;}
+  .s-info{flex:1;}
+  .s-info b{font-family:'Poppins',sans-serif; font-size:.95rem;}
+  .s-info p{font-size:.8rem; color:var(--muted); margin-top:2px;}
+  .usr-table{display:grid; gap:4px;}
+  .urow{display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px dashed var(--line2);}
+  .urow:last-child{border-bottom:none;}
+  .u-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:.85rem;flex:none;}
+  .u-info{flex:1; min-width:0;}
+  .u-info b{font-size:.87rem; display:block;}
+  .u-info p{font-size:.75rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .urow .badge.st{background:var(--ok-soft); color:var(--ok);}
+  .urow .badge.st.off{background:var(--paper); color:var(--muted);}
+  .urow .qbtn{width:30px;height:30px;border-radius:9px;}
+
+  /* ---------- Comprobante modal ---------- */
+  .modal-backdrop{position:fixed; inset:0; background:rgba(28,25,23,.55); backdrop-filter:blur(3px); display:none; place-items:center; z-index:200; padding:20px;}
+  .modal-backdrop.show{display:grid; animation:fadein .25s ease;}
+  .modal{background:#fff; border-radius:22px; padding:22px; width:min(400px,100%); max-height:92vh; overflow:auto; box-shadow:0 30px 80px rgba(0,0,0,.4);}
+  .ticket{background:#fff; border:1px dashed #d6cdc3; border-radius:14px; padding:20px; font-size:.86rem;}
+  .t-head{text-align:center; border-bottom:2px dashed var(--line); padding-bottom:12px;}
+  .t-head b{font-family:'Poppins',sans-serif; font-size:1.15rem; color:var(--primary-dark); display:block;}
+  .t-head span{font-size:.76rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em;}
+  .t-meta{display:grid; grid-template-columns:1fr auto; gap:3px 12px; font-size:.8rem; padding:12px 0; border-bottom:2px dashed var(--line);}
+  .t-meta span{color:var(--muted);} .t-meta b{font-weight:600;}
+  .t-items{display:grid; gap:7px; padding:12px 0; border-bottom:2px dashed var(--line);}
+  .t-item{display:flex; justify-content:space-between; font-size:.84rem;}
+  .t-item .q{color:var(--muted);}
+  .t-totals{padding:12px 0 4px;}
+  .t-totals .row{display:flex; justify-content:space-between; font-size:.84rem; color:var(--ink2); padding:4px 0;}
+  .t-totals .row.big{font-family:'Poppins',sans-serif; font-weight:700; font-size:1.15rem; border-top:2px dashed var(--line); padding-top:10px; margin-top:6px;}
+  .t-totals .row.big span:last-child{color:var(--primary);}
+  .t-foot{text-align:center; color:var(--muted); font-size:.78rem; margin-top:12px;}
+  .modal-actions{display:grid; grid-template-columns:1fr 1.4fr; gap:10px; margin-top:16px;}
+  .modal-actions .btn{justify-content:center;}
+
+  /* ---------- Cierre ---------- */
+  .close{background:var(--ink); color:#fff; text-align:center; position:relative; overflow:hidden;}
+  .close::before{content:""; position:absolute; top:-120px;left:50%;transform:translateX(-50%);width:600px;height:300px;border-radius:50%;background:radial-gradient(closest-side,rgba(234,88,12,.3),transparent);}
+  .close h2{font-size:clamp(1.9rem,4vw,2.8rem); max-width:22ch; margin:0 auto;}
+  .close .sub{color:#c9c2bc; margin-inline:auto;}
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:40px 0 34px; text-align:left;}
+  .step{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:var(--radius); padding:22px; display:flex; gap:14px; align-items:flex-start;}
+  .step .n{font-family:'Poppins',sans-serif; font-weight:800; font-size:1.3rem; color:#fb923c; line-height:1;}
+  .step b{display:block; font-family:'Poppins',sans-serif; font-size:.95rem; margin-bottom:4px;}
+  .step p{font-size:.82rem; color:#c9c2bc;}
+  .close .btn-primary{font-size:1.05rem; padding:16px 34px;}
+  .close-contact{display:flex; gap:22px; justify-content:center; margin-top:26px; color:#c9c2bc; font-size:.9rem; flex-wrap:wrap;}
+  .close-contact span{display:inline-flex; align-items:center; gap:8px;}
+  .close-contact svg{width:16px;height:16px;stroke:#fb923c;}
+
+  footer{background:#13100f; color:#8a7f76; font-size:.8rem; padding:26px 0; text-align:center;}
+  footer b{color:#c9c2bc;}
+
+  /* ---------- Toast ---------- */
+  .toast{position:fixed; bottom:28px; left:50%; transform:translate(-50%,80px); background:var(--ink); color:#fff; padding:14px 22px; border-radius:14px; box-shadow:var(--shadow); font-weight:600; font-size:.9rem; display:flex; gap:10px; align-items:center; z-index:100; transition:transform .35s cubic-bezier(.2,.8,.2,1); opacity:0; pointer-events:none;}
+  .toast.show{transform:translate(-50%,0); opacity:1;}
+  .toast svg{width:19px;height:19px;stroke:var(--ok);}
+  .toast.warn svg{stroke:#fb923c;}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:900px){
+    .hero-in{grid-template-columns:1fr; gap:30px;}
+    .hero-art{height:400px; margin-top:20px;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .pos-body,.pay-body,.caja-body{grid-template-columns:1fr;}
+    .menu-col{border-right:none; border-bottom:1px solid var(--line2);}
+    .rep-grid{grid-template-columns:1fr;}
+    .kpis{grid-template-columns:repeat(2,1fr);}
+    .strip{grid-template-columns:1fr;}
+    .m-grid{grid-template-columns:1fr; max-width:460px; margin-inline:auto;}
+    .steps{grid-template-columns:1fr;}
+    .intro-grid{grid-template-columns:1fr;}
+    .vs-badge{display:none;}
+    .nav-links{display:none;}
+    .burger{display:block;}
+    .nav-links.open{display:flex; flex-direction:column; position:absolute; top:66px; left:0; right:0; background:var(--cream); border-bottom:1px solid var(--line); padding:12px 20px 18px; gap:6px;}
+    .nav-cta{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== NAV ===================== -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#inicio">
+      <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+      SmartBite <span style="color:var(--primary)">POS</span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#inicio" class="active">Inicio</a>
+      <a href="#solucion">La solución</a>
+      <a href="#demo">Demo</a>
+      <a href="#beneficios">Beneficios</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Menú">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero" id="inicio">
+  <div class="wrap hero-in">
+    <div class="reveal">
+      <span class="pill"><span class="pulse"></span> Propuesta comercial · Gordo's Burger</span>
+      <h1>Gestiona pedidos, ventas e inventario desde cualquier dispositivo. <em> en tiempo real</em></h1>
+      <p class="lead">SmartBite POS digitaliza todo tu restaurante: toma pedidos, cobra en efectivo, transferencia o tarjeta, y te muestra tus ventas e inventario en vivo desde una tablet, tu computadora o tu celular.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#demo">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Ver la demo en vivo
+        </a>
+      </div>
+      <div class="hero-mini">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 22h8"/></svg> Funciona en tablet, PC y celular</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg> Rápido y sin complicaciones</span>
+      </div>
+    </div>
+    <div class="hero-art reveal">
+      <div class="receipt">
+        <div class="r-top">
+          <b>Gordo's Burger</b>
+          <small>Pedido #24 · Carlos Pérez</small>
+        </div>
+        <ul>
+          <li><span>Clásica</span><span class="q">x2 · L 300.00</span></li>
+          <li><span>Alitas 6 unidades</span><span class="q">x1 · L 240.00</span></li>
+          <li><span>Refresco personal</span><span class="q">x1 · L 30.00</span></li>
+        </ul>
+        <div class="r-total"><span>Total</span><span class="amt">L 570.00</span></div>
+        <div class="r-pay"><span class="pay-ok">Efectivo</span><span class="pay-ok">Transferencia</span><span class="pay-card">Tarjeta</span></div>
+      </div>
+      <div class="chart-mini">
+        <b>Ventas de la semana</b>
+        <div class="bars">
+          <i style="height:44%"></i><i style="height:38%"></i><i style="height:52%"></i><i style="height:60%"></i><i style="height:82%"></i><i style="height:100%"></i><i style="height:90%"></i>
+        </div>
+      </div>
+      <div class="chip-float cf-1"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Venta registrada: L 570.00</div>
+      <div class="chip-float cf-2"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="10"/></svg> Reporte al instante</div>
+      <div class="chip-float cf-3"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg> Cambio calculado solo</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SOLUCIÓN / ANTES-DESPUÉS ===================== -->
+<section class="intro" id="solucion">
+  <div class="wrap reveal">
+    <span class="kicker">La solución en 30 segundos</span>
+    <h2 class="sec">La manera moderna de llevar tu restaurante</h2>
+    <p class="sub">SmartBite POS concentra tus pedidos, cobros y reportes en un solo sistema sencillo, disponible desde la tablet, la computadora o el celular.</p>
+    <div class="intro-grid" style="margin-top:44px;">
+      <div class="comp hoy">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;stroke:var(--muted)"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg> La manera tradicional</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Pedidos y comandas anotados en papel.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Pagos principalmente en efectivo.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 22h8"/><path d="M9 10h6M9 14h4"/></svg> Registros de venta en cuaderno al cierre del día.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20l-5.5 2 1-6L16.5 4a2 2 0 0 1 3 3Z"/><path d="m13 8 3 3"/></svg> Inventario controlado a la vista.</li>
+        </ul>
+      </div>
+      <div class="comp ahora">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;stroke:var(--ok)"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m22 4-10 10.01-3-3"/></svg> La manera SmartBite POS</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg> Pedidos tomados en segundos desde cualquier dispositivo.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg> Cobro en efectivo, transferencia y tarjeta, listo para tu POS bancario.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> Reportes de ventas en tiempo real, cuando quieras.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8Z"/><path d="M5.5 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm13 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg> Inventario controlado con alertas de reposición.</li>
+        </ul>
+      </div>
+      <span class="vs-badge">AHORA</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MÓDULOS ===================== -->
+<section class="modules">
+  <div class="wrap reveal">
+    <span class="kicker" style="justify-content:center;">Cómo está compuesto</span>
+    <h2 class="sec" style="margin-inline:auto;text-align:center;">Tres módulos que trabajan juntos</h2>
+    <p class="sub" style="margin-inline:auto;text-align:center;">Un solo sistema para toda la operación: la caja, la administración y los pagos.</p>
+    <div class="m-grid">
+      <div class="m-card">
+        <span class="m-num">01</span>
+        <span class="m-ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+        <h3>Módulo 1 · Punto de venta</h3>
+        <p>Lo que usan los cajeros todos los días: crear, modificar y cancelar pedidos; elegir entre para llevar o en el local; cobrar y generar el comprobante.</p>
+        <div class="m-tags"><span>Pedidos</span><span>Menú</span><span>Cobro</span><span>Caja</span><span>Comprobante</span></div>
+      </div>
+      <div class="m-card">
+        <span class="m-num">02</span>
+        <span class="m-ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
+        <h3>Módulo 2 · Administración</h3>
+        <p>Acceso exclusivo para el propietario: dashboard con indicadores, inventario con recetas, reportes por fecha, producto y método de pago, y usuarios con roles.</p>
+        <div class="m-tags"><span>Dashboard</span><span>Inventario</span><span>Reportes</span><span>Usuarios</span></div>
+      </div>
+      <div class="m-card">
+        <span class="m-num">03</span>
+        <span class="m-ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg></span>
+        <h3>Módulo 3 · Métodos de pago</h3>
+        <p>Efectivo, tarjeta y transferencia, además de pago mixto. Cada venta guarda método, monto, fecha, usuario y número de referencia. Listo para tu datáfono bancario.</p>
+        <div class="m-tags"><span>Efectivo</span><span>Tarjeta</span><span>Transferencia</span><span>Mixto</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== DEMO ===================== -->
+<section class="demo" id="demo">
+  <div class="wrap">
+    <div class="reveal" style="text-align:center;">
+      <span class="kicker" style="justify-content:center;">Demo interactiva</span>
+      <h2 class="sec" style="margin-inline:auto;">Toca las pantallas: así trabaja SmartBite POS</h2>
+      <p class="sub" style="margin-inline:auto;">Estas maquetas son interactivas: escribe el nombre del cliente, agrega productos al pedido, cobra con cada método de pago y revisa los reportes e inventario.</p>
+    </div>
+
+    <div class="demo-tabs reveal">
+      <button class="active" data-screen="pedido">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Tomar pedido
+      </button>
+      <button data-screen="cobrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        Cobrar
+      </button>
+      <button data-screen="caja">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M7 15h.01M11 15h2"/></svg>
+        Caja
+      </button>
+      <button data-screen="reportes">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        Panel · Ventas
+      </button>
+      <button data-screen="inventario">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8Z"/><path d="M5.5 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm13 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
+        Panel · Inventario
+      </button>
+      <button data-screen="usuarios">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Usuarios
+      </button>
+    </div>
+
+    <div class="device reveal">
+      <div class="device-top"><i></i><i></i><i></i></div>
+      <div class="screen">
+        <!-- PEDIDO -->
+        <div class="screen-pane active" id="pane-pedido">
+          <div class="appbar">
+            <span class="l"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/></svg></span> SmartBite POS · Punto de venta</span>
+            <span class="r">
+              <span class="badge" id="clienteBadge">Carlos Pérez</span>
+              <span class="usr"><i>A</i> Ana</span>
+              <span id="reloj1">12:34</span>
+            </span>
+          </div>
+          <div class="pos-body">
+            <div class="menu-col">
+              <div class="cats" id="cats"></div>
+              <div class="menu-grid" id="menuGrid"></div>
+            </div>
+            <div class="cart-col">
+              <div class="cliente-field">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <input type="text" id="clienteInput" placeholder="Nombre del cliente" value="Carlos Pérez">
+              </div>
+              <div class="cart-head">
+                <b id="orderNumLabel">Pedido #24</b>
+                <small id="orderTypeLabel">En el local</small>
+              </div>
+              <div class="seg" id="orderType">
+                <button data-ot="local" class="active">En el local</button>
+                <button data-ot="llevar">Para llevar</button>
+              </div>
+              <div class="cart-list" id="cartList"></div>
+              <div class="cart-foot">
+                <div class="c-row"><span>Subtotal</span><span id="subtotal">L 0.00</span></div>
+                <div class="c-row"><span>Total</span><span id="cartTotal">L 0.00</span></div>
+                <div class="c-row total"><span>Por cobrar</span><span class="amt" id="cartGrand">L 0.00</span></div>
+                <div class="cart-actions">
+                  <button class="btn-cancel" id="btnCancelar">Cancelar pedido</button>
+                  <button class="btn-chk" id="btnCobrar" onclick="gotoCheckout()">Cobrar →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COBRAR -->
+        <div class="screen-pane" id="pane-cobrar">
+          <div class="appbar">
+            <span class="l"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/></svg></span> SmartBite POS · Cobro</span>
+            <span class="r"><span class="badge" id="cobroCliente">Carlos Pérez</span><span class="usr"><i>A</i> Ana</span></span>
+          </div>
+          <div class="pay-body">
+            <div class="pay-summary">
+              <h4 id="paySummaryTitle">Resumen del pedido #24</h4>
+              <div class="pay-items" id="payItems"></div>
+              <div class="pay-total">
+                <div class="row"><span>Subtotal</span><span id="paySub">L 0.00</span></div>
+                <div class="row"><span>Descuento</span><span>L 0.00</span></div>
+                <div class="big"><span>Total</span><span id="payTotal">L 0.00</span></div>
+              </div>
+            </div>
+            <div class="pay-methods">
+              <h4>Elige el método de pago</h4>
+              <div class="pay-opts">
+                <div class="popt" data-method="efectivo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+                  <b>Efectivo</b>
+                </div>
+                <div class="popt" data-method="transferencia">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20"/><path d="m6 15 4-4 3 3 5-5"/></svg>
+                  <b>Transferencia</b>
+                </div>
+                <div class="popt" data-method="tarjeta">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/><path d="M6 15h4"/></svg>
+                  <b>Tarjeta</b>
+                </div>
+                <div class="popt" data-method="mixto">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
+                  <b>Mixto</b>
+                </div>
+              </div>
+              <div class="pay-detail">
+                <div class="pay-hint" id="payHint">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                  Selecciona un método de pago y se abrirá el cobro.
+                </div>
+                <div class="pay-confirm" id="payConfirm">
+                  <div class="pc-top">
+                    <span class="pc-ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    <div><b id="payConfirmTitle">Pago listo</b><p id="payConfirmDesc"></p></div>
+                  </div>
+                  <button class="btn-bank ghost sm" onclick="cambiarMetodo()">Cambiar método de pago</button>
+                </div>
+              </div>
+              <button class="btn-final" id="btnFinal" disabled>Registrar pago y finalizar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CAJA -->
+        <div class="screen-pane" id="pane-caja">
+          <div class="appbar">
+            <span class="l"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/></svg></span> SmartBite POS · Caja</span>
+            <span class="r"><span class="usr"><i>A</i> Ana</span><span id="reloj3">12:34</span></span>
+          </div>
+          <div class="caja-body">
+            <div class="caja-col">
+              <div class="panel estado-card" id="cajaEstadoCard">
+                <span class="estado-ic" id="cajaIcon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+                </span>
+                <h4 id="cajaTitulo">Caja abierta</h4>
+                <p id="cajaDesc">Abierta hoy a las 11:00 por Ana · Fondo inicial L 500.00</p>
+                <div class="caja-fila"><span>Ventas del día</span><b>L 6,540.00</b></div>
+                <div class="caja-fila"><span>Efectivo esperado</span><b>L 3,794.00</b></div>
+                <div class="caja-fila"><span>Tarjeta + Transferencia</span><b>L 2,746.00</b></div>
+                <button class="btn-bank" id="btnCerrarCaja" onclick="cerrarCaja()">Cerrar caja y hacer arqueo</button>
+                <button class="btn-bank ghost" id="btnAbrirCaja" onclick="abrirCaja()" style="display:none;">Abrir caja del día</button>
+              </div>
+              <div class="panel arqueo" id="arqueoPanel" style="display:none;">
+                <h4>Arqueo del día</h4>
+                <div class="caja-fila"><span>Fondo inicial</span><b>L 500.00</b></div>
+                <div class="caja-fila"><span>Ventas en efectivo</span><b>L 3,294.00</b></div>
+                <div class="caja-fila"><span>Efectivo en caja</span><b>L 3,794.00</b></div>
+                <div class="caja-fila ok-row"><span>Diferencia</span><b>L 0.00</b></div>
+                <p class="caja-note">El arqueo cuadra perfectamente. Este reporte queda guardado para consultarlo cuando quieras.</p>
+              </div>
+            </div>
+            <div class="caja-col">
+              <div class="panel">
+                <h4>Historial de movimientos</h4>
+                <div class="caja-hist">
+                  <div class="hitem"><span class="h-ic open"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span><div><b>Apertura de caja</b><p>Fondo inicial de L 500.00</p></div><span class="tm">11:00</span></div>
+                  <div class="hitem"><span class="h-ic cash"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span><div><b>Venta en efectivo</b><p>Pedido #24 · Clásica x2 + Alitas</p></div><span class="tm">12:05 · L 540.00</span></div>
+                  <div class="hitem"><span class="h-ic tf"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20"/></svg></span><div><b>Venta por transferencia</b><p>Pedido #25 · Torovaca</p></div><span class="tm">12:12 · L 280.00</span></div>
+                  <div class="hitem"><span class="h-ic card"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg></span><div><b>Venta con tarjeta</b><p>Pedido #26 · Two Cheese x2</p></div><span class="tm">12:20 · L 380.00</span></div>
+                  <div class="hitem"><span class="h-ic cash"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span><div><b>Venta en efectivo</b><p>Pedido #27 · Pollocino + Refresco</p></div><span class="tm">12:34 · L 250.00</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REPORTES -->
+        <div class="screen-pane" id="pane-reportes">
+          <div class="appbar">
+            <span class="l"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/></svg></span> Panel administrativo · Reportes</span>
+            <span class="r"><span class="usr"><i>D</i> Dueño</span><span id="reloj2">12:34</span></span>
+          </div>
+          <div class="rep-body">
+            <div class="kpis">
+              <div class="kpi"><div class="lab">Ventas de hoy</div><div class="val">L 6,540<small>.00</small></div><div class="trend up">▲ 18% vs ayer</div></div>
+              <div class="kpi"><div class="lab">Ventas de la semana</div><div class="val">L 41,200<small>.00</small></div><div class="trend up">▲ 9% vs semana anterior</div></div>
+              <div class="kpi"><div class="lab">Ventas del mes</div><div class="val">L 168,900<small>.00</small></div><div class="trend up">▲ 14% vs mes anterior</div></div>
+              <div class="kpi"><div class="lab">Ticket promedio</div><div class="val">L 272.50</div><div class="trend up">▲ 2% vs semana</div></div>
+            </div>
+            <div class="strip">
+              <div class="strip-card"><span>Ingresos totales acumulados</span><b>L 2,450,000.00</b></div>
+              <div class="strip-card"><span>Producto más vendido</span><b>Clásica · 34%</b></div>
+              <div class="strip-card"><span>Horario con más ventas</span><b>12:00 – 13:00</b></div>
+            </div>
+            <div class="rep-grid">
+              <div class="panel">
+                <h4>Ventas de la semana <small>últimos 7 días</small></h4>
+                <div class="chart-bars">
+                  <div class="b"><i data-h="44"></i><span>Lun</span></div>
+                  <div class="b"><i data-h="38"></i><span>Mar</span></div>
+                  <div class="b"><i data-h="52"></i><span>Mié</span></div>
+                  <div class="b"><i data-h="60"></i><span>Jue</span></div>
+                  <div class="b"><i data-h="82"></i><span>Vie</span></div>
+                  <div class="b hot"><i data-h="100"></i><span>Sáb</span></div>
+                  <div class="b"><i data-h="90"></i><span>Dom</span></div>
+                </div>
+              </div>
+              <div class="panel">
+                <h4>Horarios con más ventas <small>pedidos por hora</small></h4>
+                <div class="chart-bars hour">
+                  <div class="b"><i data-h="20"></i><span>10</span></div>
+                  <div class="b"><i data-h="35"></i><span>11</span></div>
+                  <div class="b hot"><i data-h="95"></i><span>12</span></div>
+                  <div class="b"><i data-h="70"></i><span>13</span></div>
+                  <div class="b"><i data-h="45"></i><span>14</span></div>
+                  <div class="b"><i data-h="30"></i><span>15</span></div>
+                  <div class="b"><i data-h="40"></i><span>16</span></div>
+                  <div class="b"><i data-h="65"></i><span>17</span></div>
+                  <div class="b"><i data-h="80"></i><span>18</span></div>
+                  <div class="b hot"><i data-h="100"></i><span>19</span></div>
+                  <div class="b"><i data-h="60"></i><span>20</span></div>
+                  <div class="b"><i data-h="35"></i><span>21</span></div>
+                </div>
+              </div>
+              <div class="panel">
+                <h4>Productos más vendidos</h4>
+                <div class="toplist">
+                  <div class="tprod"><div class="nm"><span>Clásica</span><span>34%</span></div><div class="bar"><i style="width:34%"></i></div></div>
+                  <div class="tprod"><div class="nm"><span>Torovaca</span><span>24%</span></div><div class="bar"><i style="width:24%"></i></div></div>
+                  <div class="tprod"><div class="nm"><span>Two Cheese</span><span>18%</span></div><div class="bar"><i style="width:18%"></i></div></div>
+                  <div class="tprod"><div class="nm"><span>Alitas 6 unidades</span><span>15%</span></div><div class="bar"><i style="width:15%"></i></div></div>
+                  <div class="tprod"><div class="nm"><span>Refresco personal</span><span>9%</span></div><div class="bar"><i style="width:9%"></i></div></div>
+                </div>
+              </div>
+              <div class="panel">
+                <h4>Ventas por método de pago</h4>
+                <div class="paymix">
+                  <div class="pm-row"><span class="pm-lbl"><i class="pm-dot dot-cash"></i>Efectivo</span><div class="pm-bar"><i style="width:58%"></i></div><span class="pm-val">58%</span></div>
+                  <div class="pm-row"><span class="pm-lbl"><i class="pm-dot dot-card"></i>Tarjeta</span><div class="pm-bar"><i style="width:26%"></i></div><span class="pm-val">26%</span></div>
+                  <div class="pm-row"><span class="pm-lbl"><i class="pm-dot dot-tf"></i>Transferencia</span><div class="pm-bar"><i style="width:16%"></i></div><span class="pm-val">16%</span></div>
+                </div>
+                <p class="caja-note">Cada venta guarda método, monto, fecha, usuario y referencia. Así sabes exactamente por dónde entró cada lempira.</p>
+              </div>
+            </div>
+            <div class="feed" id="feed">
+              <div class="fitem"><span class="dot"></span><span><b>Carlos Pérez</b> · Pedido #24 · Clásica x2 + Alitas 6</span><span class="tm">12:34 · L 540.00</span></div>
+              <div class="fitem"><span class="dot"></span><span><b>María López</b> · Para llevar · Torovaca</span><span class="tm">12:31 · L 280.00</span></div>
+              <div class="fitem"><span class="dot"></span><span><b>José García</b> · Pedido #26 · Two Cheese x2</span><span class="tm">12:28 · L 380.00</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INVENTARIO -->
+        <div class="screen-pane" id="pane-inventario">
+          <div class="appbar">
+            <span class="l"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/></svg></span> Panel administrativo · Inventario</span>
+            <span class="r"><span class="usr"><i>D</i> Dueño</span></span>
+          </div>
+          <div class="inv-body">
+            <div class="inv-kpis">
+              <div class="kpi"><div class="lab">Ingredientes</div><div class="val">7</div></div>
+              <div class="kpi"><div class="lab">Stock bajo</div><div class="val" style="color:var(--warn)">3</div></div>
+              <div class="kpi"><div class="lab">Por agotar</div><div class="val" style="color:var(--danger)">1</div></div>
+            </div>
+            <div class="inv-banner">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;stroke:var(--primary)"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+              <span>Cada venta descuenta automáticamente los ingredientes según la receta del producto.</span>
+            </div>
+            <div class="inv-table">
+              <table>
+                <thead><tr><th>Ingrediente</th><th>Existencia</th><th>Stock mínimo</th><th>Estado</th><th style="text-align:right">Ajuste</th></tr></thead>
+                <tbody id="invBody">
+                  <tr><td><span class="prod"><span class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/></svg></span> Pan de hamburguesa</span></td><td><span class="stock st-ok">40</span></td><td>30</td><td><span class="badge b-ok">OK</span></td><td><span class="row-actions"><button class="qbtn" onclick="ajuste(this,1)">+</button><button class="qbtn" onclick="ajuste(this,-1)">−</button></span></td></tr>
+                  <tr><td><span class="prod"><span class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/></svg></span> Carne de res (kg)</span></td><td><span class="stock st-low">8</span></td><td>12</td><td><span class="badge b-warn">Reponer</span></td><td><span class="row-actions"><button class="qbtn" onclick="ajuste(this,1)">+</button><button class="qbtn" onclick="ajuste(this,-1)">−</button></span></td></tr>
+                  <tr><td><span class="prod"><span class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/></svg></span> Queso americano (kg)</span></td><td><span class="stock st-low">4</span></td><td>6</td><td><span class="badge b-warn">Reponer</span></td><td><span class="row-actions"><button class="qbtn" onclick="ajuste(this,1)">+</button><button class="qbtn" onclick="ajuste(this,-1)">−</button></span></td></tr>
+                  <tr><td><span class="prod"><span class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/></svg></span> Queso mozzarella (kg)</span></td><td><span class="stock st-ok">6</span></td><td>5</td><td><span class="badge b-ok">OK</span></td><td><span class="row-actions"><button class="qbtn" onclick="ajuste(this,1)">+</button><button class="qbtn" onclick="ajuste(this,-1)">−</button></span></td></tr>
+                  <tr><td><span class="prod"><span class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/></svg></span> Tocino (kg)</span></td><td><span class="stock st-low">3</span></td><td>5</td><td><span class="badge b-warn">Reponer</span></td><td><span class="row-actions"><button class="qbtn" onclick="ajuste(this,1)">+</button><button class="qbtn" onclick="ajuste(this,-1)">−</button></span></td></tr>
+                  <tr><td><span class="prod"><span class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/></svg></span> Refrescos (un)</span></td><td><span class="stock st-ok">72</span></td><td>40</td><td><span class="badge b-ok">OK</span></td><td><span class="row-actions"><button class="qbtn" onclick="ajuste(this,1)">+</button><button class="qbtn" onclick="ajuste(this,-1)">−</button></span></td></tr>
+                  <tr><td><span class="prod"><span class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/></svg></span> Papas (kg)</span></td><td><span class="stock st-none">2</span></td><td>15</td><td><span class="badge b-danger">Agotando</span></td><td><span class="row-actions"><button class="qbtn" onclick="ajuste(this,1)">+</button><button class="qbtn" onclick="ajuste(this,-1)">−</button></span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel receta">
+              <h4>Receta configurada: Clásica <small>se descuenta al vender</small></h4>
+              <div class="receta-chips">
+                <span class="rchip"><b>1</b> Pan de hamburguesa</span>
+                <span class="rchip"><b>0.25 lb</b> Carne de res</span>
+                <span class="rchip"><b>1</b> Queso americano</span>
+                <span class="rchip"><b>1</b> Porción de papas</span>
+              </div>
+              <p class="caja-note">Al vender 1 Clásica, el sistema resta automáticamente 1 pan, 0.25 lb de carne, 1 queso y 1 porción de papas. Tu inventario siempre refleja la realidad.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- USUARIOS -->
+        <div class="screen-pane" id="pane-usuarios">
+          <div class="appbar">
+            <span class="l"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/></svg></span> Panel administrativo · Usuarios</span>
+            <span class="r"><span class="usr"><i>D</i> Dueño</span></span>
+          </div>
+          <div class="usr-body">
+            <div class="session-card panel" id="sessionCard">
+              <span class="s-ic"><i>A</i></span>
+              <div class="s-info"><b>Ana Sánchez</b><p id="sessState">Rol: Cajera · Sesión iniciada a las 11:00</p></div>
+              <button class="btn-bank ghost sm" id="btnLogout" onclick="cerrarSesion()">Cerrar sesión</button>
+            </div>
+            <div class="panel">
+              <h4>Usuarios del sistema <small>cada uno con su propio acceso</small></h4>
+              <div class="usr-table">
+                <div class="urow"><span class="u-av" style="background:var(--primary)">D</span><div class="u-info"><b>Dueño</b><p>dueno@gordosburger.com</p></div><span class="badge b-ok">Administrador</span><span class="badge b-ok st">Activo</span><button class="qbtn" onclick="toast('Pantalla de edición de usuario')">…</button></div>
+                <div class="urow"><span class="u-av" style="background:var(--accent)">A</span><div class="u-info"><b>Ana Sánchez</b><p>ana@gordosburger.com</p></div><span class="badge b-warn">Cajera</span><span class="badge b-ok st">Activa</span><button class="qbtn" onclick="toast('Pantalla de edición de usuario')">…</button></div>
+                <div class="urow"><span class="u-av" style="background:var(--muted)">L</span><div class="u-info"><b>Luis Martínez</b><p>luis@gordosburger.com</p></div><span class="badge b-warn">Cajero</span><span class="badge b-ok st off">Inactivo</span><button class="qbtn" onclick="toast('Pantalla de edición de usuario')">…</button></div>
+              </div>
+            </div>
+            <p class="caja-note">El administrador puede crear, editar o desactivar usuarios. Cada cajero entra con su propio usuario y contraseña, y cada venta queda registrada con quién la cobró.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <p class="sub" style="text-align:center;margin:22px auto 0;">* Interfaz interactiva con el menú real de Gordo's Burger.</p>
+  </div>
+</section>
+
+<!-- ===================== BENEFICIOS ===================== -->
+<section class="benefits" id="beneficios">
+  <div class="wrap reveal">
+    <span class="kicker">Beneficios y métricas</span>
+    <h2 class="sec" style="max-width:26ch;">Lo que cambia en tu operación, medido en números</h2>
+    <p class="sub">Objetivos realistas de referencia, alcanzables desde las primeras semanas de uso.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="num"><span class="count" data-count="40">0</span><span>%</span></div>
+        <div class="lbl">menos tiempo por pedido al digitalizar la comanda</div>
+      </div>
+      <div class="stat">
+        <div class="num"><span class="count" data-count="3">0</span></div>
+        <div class="lbl">métodos de pago: efectivo, transferencia y tarjeta</div>
+      </div>
+      <div class="stat">
+        <div class="num"><span class="count" data-count="24">0</span><span>/7</span></div>
+        <div class="lbl">reportes de ventas disponibles en tiempo real</div>
+      </div>
+      <div class="stat">
+        <div class="num"><span class="count" data-count="0">0</span></div>
+        <div class="lbl">errores de cobro: el sistema calcula todo</div>
+      </div>
+    </div>
+
+    <div class="bgrid">
+      <div class="bcard">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></span>
+        <b>Atención más rápida</b>
+        <p>Toca dos veces y el pedido está listo. Menos filas, clientes más satisfechos y más ventas en hora pico.</p>
+      </div>
+      <div class="bcard">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></span>
+        <b>Cobros sin errores</b>
+        <p>Subtotales, descuentos y cambio calculados por el sistema. Adiós a las restas manuales y a los descuadres de caja.</p>
+      </div>
+      <div class="bcard">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
+        <b>Decisiones con datos</b>
+        <p>Sabes qué producto se vende más, qué horario rinde más y cómo cerró cada día. Sin hojas sueltas ni cuadernos.</p>
+      </div>
+      <div class="bcard">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8Z"/><path d="M5.5 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm13 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg></span>
+        <b>Inventario controlado</b>
+        <p>Alertas cuando un insumo se agota y registro de mermas. Compras lo necesario, sin excesos ni sorpresas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <b>SmartBite POS</b> · Sistema de gestión y punto de venta para restaurantes de comida rápida · <span id="fecha"></span>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="reciboBackdrop" onclick="if(event.target===this)cerrarRecibo()">
+  <div class="modal">
+    <div class="ticket" id="reciboBody">
+      <div class="t-head">
+        <b>Gordo's Burger</b>
+        <span>Comprobante de venta</span>
+      </div>
+      <div class="t-meta" id="reciboMeta"></div>
+      <div class="t-items" id="reciboItems"></div>
+      <div class="t-totals">
+        <div class="row"><span>Subtotal</span><span id="reciboSub">L 0.00</span></div>
+        <div class="row"><span>Método de pago</span><span id="reciboMetodo">—</span></div>
+        <div class="row big"><span>Total cancelado</span><span id="reciboTotal">L 0.00</span></div>
+      </div>
+      <p class="t-foot">Atendido por <b id="reciboUsuario">Ana</b> · ¡Gracias por su compra!</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost btn" onclick="toast('Comprobante enviado a la impresora')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimir
+      </button>
+      <button class="btn btn-primary" onclick="cerrarRecibo()">Nuevo pedido</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL DE PAGO ============ -->
+<div class="pmodal-backdrop" id="payModal" onclick="if(event.target===this)cerrarPayModal()">
+  <div class="pmodal">
+    <button class="pmodal-close" onclick="cerrarPayModal()" aria-label="Cerrar">✕</button>
+    <div class="pmodal-body" id="pmodalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span id="toastMsg">¡Pedido registrado!</span></div>
+
+<script>
+/* ================= Datos del menú ================= */
+const MENU = [
+  {cat:"Hamburguesas", name:"Clásica", price:150},
+  {cat:"Hamburguesas", name:"Two Cheese", price:190},
+  {cat:"Hamburguesas", name:"Clásica Doble", price:200},
+  {cat:"Hamburguesas", name:"Pollocino", price:220},
+  {cat:"Hamburguesas", name:"Tocino Gold", price:200},
+  {cat:"Hamburguesas", name:"Tocino Gold Doble", price:250},
+  {cat:"Hamburguesas", name:"Torovaca", price:280},
+  {cat:"Alitas", name:"Alitas 6 unidades", price:240},
+  {cat:"Alitas", name:"Alitas 8 unidades", price:280},
+  {cat:"Chicken Fingers", name:"Chicken Fingers", price:190},
+  {cat:"Bebidas", name:"Refresco personal", price:30},
+  {cat:"Bebidas", name:"Bote de agua", price:25},
+];
+const CATS = ["Todas","Hamburguesas","Alitas","Chicken Fingers","Bebidas"];
+let cart = {};           // name -> {qty, price}
+let activeCat = "Todas";
+
+const fmt = n => "L " + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+/* ================= Render menú ================= */
+function renderCats(){
+  const box = document.getElementById("cats");
+  box.innerHTML = CATS.map(c =>
+    `<button class="${c===activeCat?'active':''}" data-cat="${c}">${c}</button>`
+  ).join("");
+  box.querySelectorAll("button").forEach(b => b.onclick = () => { activeCat = b.dataset.cat; renderCats(); renderMenu(); });
+}
+function renderMenu(){
+  const grid = document.getElementById("menuGrid");
+  const items = activeCat === "Todas" ? MENU : MENU.filter(m => m.cat === activeCat);
+  grid.innerHTML = items.map(m => `
+    <div class="mcard" data-name="${m.name}">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg></span>
+      <b>${m.name}</b><span class="pr">${fmt(m.price)}</span>
+      <span class="plus">+</span>
+      ${cart[m.name] ? `<span class="ct">${cart[m.name].qty}</span>` : ""}
+    </div>`).join("");
+  grid.querySelectorAll(".mcard").forEach(card => {
+    card.onclick = () => {
+      const name = card.dataset.name;
+      const item = MENU.find(m => m.name === name);
+      addToCart(item);
+    };
+  });
+}
+
+/* ================= Carrito ================= */
+function addToCart(item){
+  cart[item.name] = { qty: (cart[item.name]?.qty || 0) + 1, price: item.price };
+  renderCart(); renderMenu();
+}
+function changeQty(name, d){
+  if (!cart[name]) return;
+  cart[name].qty += d;
+  if (cart[name].qty <= 0) delete cart[name];
+  renderCart(); renderMenu();
+}
+function cartTotal(){
+  return Object.values(cart).reduce((s, i) => s + i.qty * i.price, 0);
+}
+function renderCart(){
+  const list = document.getElementById("cartList");
+  const total = cartTotal();
+  const keys = Object.keys(cart);
+  if (!keys.length){
+    list.innerHTML = `<div class="c-empty">Tu pedido está vacío.<br>Toque un producto del menú para agregarlo.</div>`;
+  } else {
+    list.innerHTML = keys.map(n => `
+      <div class="c-item">
+        <div class="c-ctl">
+          <button onclick="changeQty('${n}',-1)">−</button><span>${cart[n].qty}</span><button onclick="changeQty('${n}',1)">+</button>
+        </div>
+        <span class="nm">${n}</span>
+        <span class="amt">${fmt(cart[n].qty * cart[n].price)}</span>
+      </div>`).join("");
+  }
+  document.getElementById("subtotal").textContent = fmt(total);
+  document.getElementById("cartTotal").textContent = fmt(total);
+  document.getElementById("cartGrand").textContent = fmt(total);
+  document.getElementById("btnCobrar").disabled = !keys.length;
+}
+
+/* ================= Tipo de pedido y cancelar ================= */
+let orderType = "local";
+document.querySelectorAll("#orderType button").forEach(b => b.onclick = () => {
+  orderType = b.dataset.ot;
+  document.querySelectorAll("#orderType button").forEach(x => x.classList.toggle("active", x === b));
+  document.getElementById("orderTypeLabel").textContent = orderType === "local" ? "En el local" : "Para llevar";
+});
+document.getElementById("btnCancelar").onclick = () => {
+  if (!Object.keys(cart).length){ toast("No hay pedido que cancelar", true); return; }
+  cart = {};
+  renderCart(); renderMenu();
+  toast("Pedido cancelado", true);
+};
+
+/* ================= Cobrar ================= */
+let clienteNombre = "Carlos Pérez";
+const CLIENTES = ["Carlos Pérez","María López","José García","Ana Torres","Luis Ramos","Sofía Cruz"];
+let clienteIdx = 0;
+function updateClienteUI(){
+  const b1 = document.getElementById("clienteBadge");
+  const b2 = document.getElementById("cobroCliente");
+  if (b1) b1.textContent = clienteNombre;
+  if (b2) b2.textContent = clienteNombre;
+}
+function nextCliente(){
+  clienteIdx = (clienteIdx + 1) % CLIENTES.length;
+  clienteNombre = CLIENTES[clienteIdx];
+  const inp = document.getElementById("clienteInput");
+  if (inp) inp.value = clienteNombre;
+  updateClienteUI();
+}
+document.getElementById("clienteInput").addEventListener("input", e => {
+  clienteNombre = e.target.value.trim() || "Cliente";
+  updateClienteUI();
+});
+function gotoCheckout(){
+  if (!Object.keys(cart).length){ toast("Agrega productos al pedido primero", true); return; }
+  showPane("cobrar");
+}
+function renderPaySummary(){
+  const total = cartTotal();
+  document.getElementById("payItems").innerHTML =
+    Object.entries(cart).map(([n,i]) =>
+      `<div class="pay-item"><span>${n}</span><span class="q">x${i.qty} · ${fmt(i.qty*i.price)}</span></div>`
+    ).join("");
+  document.getElementById("paySub").textContent = fmt(total);
+  document.getElementById("payTotal").textContent = fmt(total);
+}
+
+/* ===== Flujo de pago por modales ===== */
+let payMethod = null;
+let payReady = false;
+let payData = {};
+let mixTfAmount = 0;
+const PAY_LABELS = {efectivo:"Efectivo", tarjeta:"Tarjeta", transferencia:"Transferencia", mixto:"Efectivo + Tarjeta"};
+
+function resetPago(){
+  payMethod = null; payReady = false; payData = {}; mixTfAmount = 0;
+  document.querySelectorAll(".popt").forEach(p => p.classList.remove("active"));
+  document.getElementById("payHint").style.display = "flex";
+  document.getElementById("payConfirm").classList.remove("show");
+  document.getElementById("btnFinal").disabled = true;
+}
+function cambiarMetodo(){
+  resetPago();
+  toast("Elige otro método de pago");
+}
+
+function abrirPago(m){
+  if (!Object.keys(cart).length){ toast("Agrega productos al pedido primero", true); return; }
+  payMethod = m;
+  document.querySelectorAll(".popt").forEach(p => p.classList.toggle("active", p.dataset.method === m));
+  const body = document.getElementById("pmodalBody");
+  const total = cartTotal();
+  if (m === "efectivo") body.innerHTML = buildEfectivo(total);
+  else if (m === "tarjeta") body.innerHTML = buildTarjeta(total);
+  else if (m === "transferencia") body.innerHTML = buildTransferencia(total);
+  else if (m === "mixto") body.innerHTML = buildMixto(total);
+  document.getElementById("payModal").classList.add("show");
+  if (m === "efectivo") setupEfectivo(total);
+  if (m === "mixto") setupMixto(total);
+}
+function cerrarPayModal(){
+  document.getElementById("payModal").classList.remove("show");
+}
+
+const IC = {
+  efectivo:`<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>`,
+  tarjeta:`<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/><path d="M6 15h4"/></svg>`,
+  transferencia:`<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20"/><path d="m6 15 4-4 3 3 5-5"/></svg>`,
+  mixto:`<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>`
+};
+function pmHead(m){
+  const cls = m === "efectivo" ? "cash" : m === "tarjeta" ? "card" : m === "transferencia" ? "tf" : "mix";
+  return `<div class="pm-head">
+    <span class="pm-ic ${cls}">${IC[m]}</span>
+    <div><h3>Pago ${PAY_LABELS[m]}</h3><p class="pm-sub">Pedido #${orderNum} · Cliente ${clienteNombre}</p></div>
+  </div>`;
+}
+const pmTotal = total => `<div class="pm-total"><span>Total a cobrar</span><b>${fmt(total)}</b></div>`;
+const pmCancel = () => `<button class="pm-cancel" onclick="cerrarPayModal()">Cancelar cobro</button>`;
+
+function buildEfectivo(total){
+  return pmHead("efectivo") + pmTotal(total) +
+    `<label class="pm-label">El cliente entrega</label>
+    <input class="pm-input" id="pmEntrega" type="number" inputmode="decimal" placeholder="0.00" min="0">
+    <div class="pm-cambio hidden" id="pmCambio">Cambio a devolver <b>L 0.00</b></div>
+    <button class="btn-bank primary" id="pmEfectivoBtn" disabled onclick="confirmarEfectivo()">Confirmar pago</button>` + pmCancel();
+}
+function setupEfectivo(total){
+  const inp = document.getElementById("pmEntrega");
+  const box = document.getElementById("pmCambio");
+  const btn = document.getElementById("pmEfectivoBtn");
+  inp.focus();
+  inp.addEventListener("input", () => {
+    const r = Number(inp.value) || 0;
+    if (r >= total){
+      box.classList.remove("hidden");
+      box.innerHTML = (r === total ? "Pago exacto" : "Cambio a devolver") + " <b>" + fmt(Math.max(r - total, 0)) + "</b>";
+      btn.disabled = false;
+    } else {
+      box.classList.add("hidden");
+      btn.disabled = true;
+    }
+  });
+  inp.addEventListener("keydown", e => { if (e.key === "Enter" && !btn.disabled) confirmarEfectivo(); });
+}
+function confirmarEfectivo(){
+  const recibido = Number(document.getElementById("pmEntrega").value) || 0;
+  payData.recibido = recibido;
+  payData.cambio = recibido - cartTotal();
+  pagoListo();
+}
+
+function buildTarjeta(total){
+  return pmHead("tarjeta") + pmTotal(total) +
+    `<div class="pos-card">
+      <div class="chip"></div>
+      <div class="num">•••• &nbsp;•••• &nbsp;•••• &nbsp;4242</div>
+      <div class="meta"><span>VISA · Débito</span><span>Vence 08/29</span></div>
+    </div>
+    <div class="pos-state pending" id="pmCardState"><span class="spinner"></span>Esperando aprobación del banco…</div>
+    <button class="btn-bank primary" id="pmCardBtn" onclick="aprobarTarjeta()">Pago aprobado</button>` + pmCancel();
+}
+function aprobarTarjeta(){
+  const st = document.getElementById("pmCardState");
+  const btn = document.getElementById("pmCardBtn");
+  st.className = "pos-state ok";
+  st.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Pago aprobado · el banco confirmó los fondos`;
+  btn.className = "btn-bank success";
+  btn.textContent = "Continuar";
+  btn.onclick = () => { payData.tarjeta = cartTotal(); pagoListo(); };
+  toast("Tarjeta aprobada por el banco");
+}
+
+function buildTransferencia(total){
+  return pmHead("transferencia") + pmTotal(total) +
+    `<label class="pm-label">Datos para la transferencia</label>
+    <div class="pm-bank">
+      <span>Titular · <b>Gordo's Burger S. de R.L.</b></span>
+      <span>Banco · <b>Banco de Occidente</b></span>
+      <span>Cuenta · <b>001-234-567-890</b></span>
+    </div>
+    <div class="pm-proof" id="pmProof" onclick="subirComprobante()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+      <b>Adjuntar comprobante</b><br>Toca para adjuntar la captura de la transferencia
+    </div>
+    <button class="btn-bank primary" id="pmTfBtn" disabled onclick="confirmarTransferencia()">Confirmar transferencia</button>` + pmCancel();
+}
+function subirComprobante(){
+  const el = document.getElementById("pmProof");
+  el.classList.add("has-file");
+  el.querySelector("b").textContent = "Comprobante adjuntado";
+  el.querySelector("br").remove();
+  document.getElementById("pmTfBtn").disabled = false;
+  toast("Comprobante adjuntado");
+}
+function confirmarTransferencia(){
+  payData.transferencia = cartTotal();
+  pagoListo();
+}
+
+function buildMixto(total){
+  return pmHead("mixto") + pmTotal(total) +
+    `<label class="pm-label">Divide el pago entre efectivo y tarjeta</label>
+    <div class="pm-mix-grid">
+      <div><label class="pm-label">Efectivo</label><input class="pm-input" id="pmMixEf" type="number" inputmode="decimal" placeholder="0.00" min="0"></div>
+      <div><label class="pm-label">Tarjeta</label><input class="pm-input" id="pmMixTf" type="number" inputmode="decimal" placeholder="0.00" min="0"></div>
+    </div>
+    <div class="pm-cambio hidden" id="pmMixCambio">—</div>
+    <div class="pos-state pending" id="pmMixState" style="display:none;"><span class="spinner"></span>Esperando aprobación del banco…</div>
+    <button class="btn-bank primary" id="pmMixBtn" disabled onclick="procesarMixto()">Procesar pago</button>` + pmCancel();
+}
+function setupMixto(total){
+  const ef = document.getElementById("pmMixEf");
+  const tf = document.getElementById("pmMixTf");
+  const box = document.getElementById("pmMixCambio");
+  const btn = document.getElementById("pmMixBtn");
+  function calc(){
+    const e = Number(ef.value) || 0, t = Number(tf.value) || 0, sum = e + t;
+    if (sum >= total){
+      const ch = e - total;
+      box.classList.remove("hidden");
+      box.innerHTML = ch > 0
+        ? "Cambio a devolver <b>" + fmt(ch) + "</b>"
+        : "Pago completo <b>" + fmt(e) + "</b> efectivo + <b>" + fmt(t) + "</b> tarjeta";
+      btn.disabled = false;
+    } else {
+      box.classList.add("hidden");
+      btn.disabled = true;
+    }
+  }
+  ef.addEventListener("input", calc);
+  tf.addEventListener("input", calc);
+}
+function procesarMixto(){
+  mixTfAmount = Number(document.getElementById("pmMixTf").value) || 0;
+  const st = document.getElementById("pmMixState");
+  const btn = document.getElementById("pmMixBtn");
+  st.style.display = "flex";
+  st.className = "pos-state pending";
+  st.innerHTML = `<span class="spinner"></span>Esperando aprobación del banco por ${fmt(mixTfAmount)}…`;
+  btn.textContent = "Pago aprobado";
+  btn.disabled = true;
+  btn.onclick = aprobarMixto;
+  setTimeout(() => { btn.disabled = false; }, 900);
+}
+function aprobarMixto(){
+  const st = document.getElementById("pmMixState");
+  const btn = document.getElementById("pmMixBtn");
+  st.className = "pos-state ok";
+  st.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Pago aprobado · el banco confirmó ${fmt(mixTfAmount)}`;
+  btn.className = "btn-bank success";
+  btn.textContent = "Continuar";
+  btn.onclick = () => {
+    payData.efectivo = Number(document.getElementById("pmMixEf").value) || 0;
+    payData.tarjeta = mixTfAmount;
+    payData.cambio = payData.efectivo - cartTotal();
+    pagoListo();
+  };
+  toast("Tarjeta aprobada por el banco");
+}
+
+function pagoListo(){
+  payReady = true;
+  cerrarPayModal();
+  document.getElementById("payHint").style.display = "none";
+  const pc = document.getElementById("payConfirm");
+  pc.classList.add("show");
+  let desc = "";
+  if (payMethod === "efectivo") desc = `El cliente entrega <b>${fmt(payData.recibido)}</b> · cambio a devolver <b>${fmt(Math.max(payData.cambio,0))}</b>`;
+  else if (payMethod === "tarjeta") desc = `Tarjeta aprobada por <b>${fmt(cartTotal())}</b> · el banco confirmó los fondos`;
+  else if (payMethod === "transferencia") desc = `Transferencia confirmada por <b>${fmt(cartTotal())}</b>`;
+  else if (payMethod === "mixto") desc = `<b>${fmt(payData.efectivo)}</b> en efectivo + <b>${fmt(payData.tarjeta)}</b> con tarjeta` + (payData.cambio > 0 ? ` · cambio <b>${fmt(payData.cambio)}</b>` : "");
+  document.getElementById("payConfirmTitle").textContent = "Pago " + PAY_LABELS[payMethod] + " listo";
+  document.getElementById("payConfirmDesc").innerHTML = desc;
+  document.getElementById("btnFinal").disabled = false;
+}
+
+document.querySelectorAll(".popt").forEach(p => p.onclick = () => abrirPago(p.dataset.method));
+document.getElementById("btnFinal").onclick = () => mostrarRecibo();
+
+/* ================= Comprobante / recibo ================= */
+let orderNum = 24;
+function mostrarRecibo(){
+  const items = Object.entries(cart);
+  const total = cartTotal();
+  const metodo = payMethod;
+  const ef = payData.recibido || 0;
+  const now = new Date();
+  const fecha = now.toLocaleDateString("es-HN", {day:"2-digit",month:"2-digit",year:"numeric"});
+  const hora = now.getHours() + ":" + String(now.getMinutes()).padStart(2,"0");
+  document.getElementById("reciboMeta").innerHTML =
+    `<span>Pedido #${orderNum}</span><b>${fecha} · ${hora}</b>` +
+    `<span>Cliente</span><b>${clienteNombre}</b>` +
+    `<span>Tipo de pedido</span><b>${orderType === "local" ? "En el local" : "Para llevar"}</b>`;
+  document.getElementById("reciboItems").innerHTML = items.map(([n,i]) =>
+    `<div class="t-item"><span>${n} <span class="q">x${i.qty}</span></span><span>${fmt(i.qty*i.price)}</span></div>`
+  ).join("");
+  document.getElementById("reciboSub").textContent = fmt(total);
+  let metodoTxt = {efectivo:"Efectivo", transferencia:"Transferencia", tarjeta:"Tarjeta", mixto:"Mixto"}[metodo];
+  if (metodo === "efectivo") metodoTxt += " · recibido " + fmt(ef);
+  if (metodo === "mixto") metodoTxt += " · efectivo + tarjeta";
+  document.getElementById("reciboMetodo").textContent = metodoTxt;
+  document.getElementById("reciboTotal").textContent = fmt(total);
+  document.getElementById("reciboBackdrop").classList.add("show");
+}
+function cerrarRecibo(){
+  document.getElementById("reciboBackdrop").classList.remove("show");
+  cart = {};
+  orderNum++;
+  document.getElementById("orderNumLabel").textContent = "Pedido #" + orderNum;
+  document.getElementById("paySummaryTitle").textContent = "Resumen del pedido #" + orderNum;
+  nextCliente();
+  renderCart(); renderMenu();
+  showPane("pedido");
+  toast("¡Pedido registrado correctamente!");
+}
+
+/* ================= Navegación de pantallas ================= */
+function showPane(id){
+  document.querySelectorAll(".screen-pane").forEach(p => p.classList.remove("active"));
+  document.getElementById("pane-" + id).classList.add("active");
+  document.querySelectorAll(".demo-tabs button").forEach(b =>
+    b.classList.toggle("active", b.dataset.screen === id));
+  if (id === "pedido") renderCart();
+  if (id === "reportes") animateBars();
+  if (id === "cobrar"){
+    renderPaySummary();
+    resetPago();
+    document.getElementById("paySummaryTitle").textContent = "Resumen del pedido #" + orderNum;
+    updateClienteUI();
+  }
+}
+document.querySelectorAll(".demo-tabs button").forEach(b =>
+  b.onclick = () => showPane(b.dataset.screen));
+
+/* ================= Reportes: barras animadas + feed ================= */
+function animateBars(){
+  document.querySelectorAll(".chart-bars .b i").forEach(i => {
+    i.style.height = "6%";
+    setTimeout(() => i.style.height = i.dataset.h + "%", 60);
+  });
+}
+const FEEDS = [
+  ["Carlos Pérez", "Pedido #24 · Clásica + Refresco", "L 180.00"],
+  ["María López", "Pedido #25 · Pollocino x2", "L 440.00"],
+  ["José García", "Pedido #26 · Alitas 6 + Bote de agua", "L 265.00"],
+  ["Ana Torres", "Pedido #27 · Torovaca", "L 280.00"],
+  ["Luis Ramos", "Pedido #28 · Chicken Fingers + Refresco", "L 220.00"],
+  ["Sofía Cruz", "Pedido #29 · Clásica Doble + Clásica", "L 350.00"],
+];
+let fi = 0;
+setInterval(() => {
+  if (!document.getElementById("pane-reportes").classList.contains("active")) return;
+  const feed = document.getElementById("feed");
+  const [cliente, prods, monto] = FEEDS[fi++ % FEEDS.length];
+  const now = new Date();
+  const tm = now.getHours() + ":" + String(now.getMinutes()).padStart(2,"0");
+  const el = document.createElement("div");
+  el.className = "fitem";
+  el.innerHTML = `<span class="dot"></span><span><b>${cliente}</b> · ${prods}</span><span class="tm">${tm} · ${monto}</span>`;
+  feed.prepend(el);
+  while (feed.children.length > 4) feed.lastElementChild.remove();
+}, 6000);
+
+/* ================= Inventario ================= */
+function ajuste(btn, d){
+  const row = btn.closest("tr");
+  const cell = row.querySelector(".stock");
+  let v = Number(cell.textContent) + d;
+  if (v < 0) v = 0;
+  const min = Number(row.children[2].textContent);
+  cell.textContent = v;
+  cell.className = "stock " + (v >= min ? "st-ok" : v > 0 ? "st-low" : "st-none");
+  const badge = row.querySelector(".badge");
+  badge.className = "badge " + (v >= min ? "b-ok" : v > 0 ? "b-warn" : "b-danger");
+  badge.textContent = v >= min ? "OK" : v > 0 ? "Reponer" : "Agotado";
+}
+
+/* ================= Caja y sesión ================= */
+function timeNow(){
+  const n = new Date();
+  return n.getHours() + ":" + String(n.getMinutes()).padStart(2,"0");
+}
+function cerrarCaja(){
+  document.getElementById("cajaEstadoCard").classList.add("closed");
+  document.getElementById("cajaIcon").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M7 15h.01M11 15h2"/></svg>`;
+  document.getElementById("cajaTitulo").textContent = "Caja cerrada";
+  document.getElementById("cajaDesc").textContent = "Cierre y arqueo registrados hoy a las " + timeNow();
+  document.getElementById("btnCerrarCaja").style.display = "none";
+  document.getElementById("btnAbrirCaja").style.display = "";
+  document.getElementById("arqueoPanel").style.display = "";
+  toast("Caja cerrada · arqueo registrado");
+}
+function abrirCaja(){
+  document.getElementById("cajaEstadoCard").classList.remove("closed");
+  document.getElementById("cajaIcon").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>`;
+  document.getElementById("cajaTitulo").textContent = "Caja abierta";
+  document.getElementById("cajaDesc").textContent = "Abierta hoy a las " + timeNow() + " por Ana · Fondo inicial L 500.00";
+  document.getElementById("btnCerrarCaja").style.display = "";
+  document.getElementById("btnAbrirCaja").style.display = "none";
+  document.getElementById("arqueoPanel").style.display = "none";
+  toast("Caja abierta");
+}
+function cerrarSesion(){
+  const p = document.getElementById("sessState");
+  if (p.textContent.includes("Cerrada")){
+    p.textContent = "Rol: Cajera · Sesión iniciada a las 11:00";
+    toast("Sesión iniciada");
+  } else {
+    p.textContent = "Rol: Cajera · Sesión cerrada";
+    toast("Sesión cerrada", true);
+  }
+}
+
+/* ================= Reloj ================= */
+function tick(){
+  const tm = timeNow();
+  const r1 = document.getElementById("reloj1"), r2 = document.getElementById("reloj2"), r3 = document.getElementById("reloj3");
+  if (r1) r1.textContent = tm;
+  if (r2) r2.textContent = tm;
+  if (r3) r3.textContent = tm;
+}
+setInterval(tick, 1000); tick();
+
+/* ================= Toast ================= */
+let toastTimer;
+function toast(msg, warn){
+  const t = document.getElementById("toast");
+  document.getElementById("toastMsg").textContent = msg;
+  t.classList.toggle("warn", !!warn);
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+/* ================= Nav / scroll / reveal ================= */
+const links = document.querySelectorAll(".nav-links a");
+const sections = [...document.querySelectorAll("main, section, footer")].filter(Boolean);
+const allSec = ["inicio","solucion","demo","beneficios"].map(id => document.getElementById(id));
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) links.forEach(l => l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id));
+  });
+}, {rootMargin:"-40% 0px -55% 0px"});
+allSec.forEach(s => s && obs.observe(s));
+
+const rev = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("on"); rev.unobserve(e.target); } });
+}, {threshold:.12});
+document.querySelectorAll(".reveal").forEach(el => rev.observe(el));
+
+document.getElementById("burger").onclick = () => document.getElementById("navLinks").classList.toggle("open");
+
+/* ================= Contadores ================= */
+const cnt = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    cnt.unobserve(e.target);
+    const el = e.target, target = Number(el.dataset.count), dur = 1400, t0 = performance.now();
+    (function step(t){
+      const p = Math.min((t - t0) / dur, 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  });
+}, {threshold:.5});
+document.querySelectorAll(".count").forEach(el => cnt.observe(el));
+
+/* ================= Init ================= */
+document.getElementById("fecha").textContent = new Date().toLocaleDateString("es-ES", {year:"numeric", month:"long"});
+renderCats(); renderMenu(); renderCart();
+document.getElementById("orderNumLabel").textContent = "Pedido #" + orderNum;
+updateClienteUI();
+showPane("pedido");
+setTimeout(animateBars, 800);
+</script>
+</body>
+</html>
